@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamepad Experiment | ChrisBot Labs</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./main.js"></script>
+</head>
+<body>
+<header class="masthead"><div class="brand"><span class="brand-icon" aria-hidden="true">+</span><div><strong>ChrisBot Labs</strong><span>Hardware experiments</span></div></div><span class="version">v0.1.1</span></header>
+<main>
+  <div class="intro"><div><h1>Gamepad Experiment</h1><p>Inspect, measure and identify controller inputs in your browser.</p></div><div id="status" class="status" role="status" data-state="waiting"><i></i><span id="status-text">Waiting for controller</span></div></div>
+  <section class="card device">
+    <div class="device-top"><div><label for="device">Connected controllers</label><select id="device" disabled><option>No controllers detected</option></select><p id="device-id">Plug in your USB receiver, turn on the controller, and press any button.</p></div><div class="device-actions"><button id="copy" disabled>Copy report</button><button id="download" disabled>Download JSON</button></div></div>
+    <div class="stats">
+      <div><span>Detected</span><strong id="count">0</strong></div>
+      <div><span>Mapping</span><strong id="mapping">—</strong></div>
+      <div><span>Buttons</span><strong id="button-count">—</strong></div>
+      <div><span>Axes</span><strong id="axis-count">—</strong></div>
+      <div><span>Poll rate</span><strong id="poll">—</strong></div>
+      <div><span>Secure context</span><strong id="secure">—</strong></div>
+    </div>
+    <div class="measurement"><label for="mode">Controller mode (observed)<select id="mode" disabled><option value="unspecified">Unspecified</option><option value="analog">Analog</option><option value="digital">Digital</option></select></label><label for="note">Session note (optional)<input id="note" type="text" maxlength="180" placeholder="e.g. original receiver or replacement kit" disabled></label><button id="new-session" disabled>New measurement</button></div>
+    <div id="notice" class="notice">Keep this tab focused. Plug the dongle into the host operating system; no WebHID permission prompt is required.</div>
+    <p id="feedback" role="status"></p>
+  </section>
+  <div class="grid">
+    <section class="card controller">
+      <div class="section-top"><h2>Controller view</h2><span id="layout-label" class="muted">Standard layout reference</span></div>
+      <canvas id="diagram" width="720" height="400" role="img" aria-label="Standard gamepad diagram; button and axis readings are available in the tables"></canvas>
+      <p id="layout-note" class="muted">The diagram becomes live when a standard-mapped gamepad connects.</p>
+      <div class="legend"><span><i class="dot active"></i>Pressed</span><span><i class="dot idle"></i>Released</span><span><i class="dot analog"></i>Analog position</span></div>
+    </section>
+    <section class="card axes">
+      <div class="section-top"><h2>Analog axes</h2><button id="reset" disabled>Reset ranges</button></div>
+      <label class="range-label" for="deadzone">Dead zone <output id="deadzone-value" for="deadzone">12%</output></label>
+      <input id="deadzone" type="range" min="0" max="50" value="12">
+      <p class="muted small">Processed readings use a per-axis dead zone around zero. Raw values are unchanged.</p>
+      <div class="table-wrap"><table><thead><tr><th>Axis</th><th>Raw / range</th><th>Filtered</th><th>Min / Max</th><th>Idle</th></tr></thead><tbody id="axes-body"></tbody></table></div>
+      <div class="empty" id="axes-empty">Connect and move an analog control to inspect its range.</div>
+      <div class="axis-footer"><button id="idle" disabled>Capture idle</button><span class="muted small">Release all controls first.</span></div>
+    </section>
+    <section class="card buttons">
+      <div class="section-top"><h2>Buttons &amp; triggers</h2><span id="pressed-count" class="muted">No input</span></div>
+      <p class="muted small">Press every button and slowly squeeze the triggers. Analog values range from 0 to 1.</p>
+      <div id="buttons-grid" class="buttons-grid"></div><div id="buttons-empty" class="empty">Button readings appear here.</div>
+    </section>
+    <section class="card identify">
+      <div class="section-top"><h2>Identify physical controls</h2><button id="clear-map" disabled>Clear labels</button></div>
+      <p class="muted small">Label controls individually. Skip controls your gamepad lacks. If Mode changes the output layout, download a report before using it, then start a new measurement.</p>
+      <div class="capture-row"><label for="physical">Physical control<select id="physical"></select></label><button id="capture" disabled>Arm capture</button><button id="skip" disabled>Skip / not present</button></div>
+      <div id="capture-status" class="notice">Choose a control, release all inputs, arm capture, then move only that control.</div>
+      <div class="table-wrap labels-table"><table><thead><tr><th>Physical control</th><th>Detected input</th><th></th></tr></thead><tbody id="labels"></tbody></table></div>
+      <div id="labels-empty" class="empty">Captured labels will be included in your report.</div>
+    </section>
+    <section class="card activity">
+      <div class="section-top"><h2>Recent input changes</h2><button id="clear-log">Clear log</button></div>
+      <p class="muted small">Button press/release and axis changes of at least 0.15 from the last logged value.</p>
+      <ol id="log" class="event-list"><li class="muted">No activity yet.</li></ol>
+    </section>
+  </div>
+  <footer>Runs locally in this tab · No server or external libraries · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API" target="_blank" rel="noopener">Gamepad API reference</a></footer>
+</main>
+</body>
+</html>
